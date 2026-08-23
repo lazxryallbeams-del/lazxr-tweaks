@@ -987,7 +987,26 @@ function App() {
 
               <button
                 className="price-button premium-button"
-                onClick={() => setShowCheckout(true)}
+                onClick={async () => {
+                  try {
+                    const response = await fetch("/api/create-checkout-session", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                      },
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                      throw new Error(data.error || "Checkout failed");
+                    }
+
+                    window.location.href = data.url;
+                  } catch (error) {
+                    alert(error.message);
+                  }
+                }}
               >
                 Get Premium →
               </button>
