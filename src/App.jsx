@@ -18,8 +18,8 @@ function App() {
   const [signupMessage, setSignupMessage] = useState("");
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
-  const [loginMessage, setLoginMessage] = useState("");
   const [user, setUser] = useState(null);
+  const [loginMessage, setLoginMessage] = useState("");
   const [enabledSettings, setEnabledSettings] = useState({});
 
   useEffect(() => {
