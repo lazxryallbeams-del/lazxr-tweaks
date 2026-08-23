@@ -8,8 +8,10 @@ export default async function handler(req, res) {
   }
 
   try {
+    const { userId } = req.body;
+
     const session = await stripe.checkout.sessions.create({
-      client_reference_id: req.body.userId,
+      client_reference_id: userId,
       mode: "subscription",
 
       line_items: [

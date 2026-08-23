@@ -82,10 +82,17 @@ export default async function handler(req, res) {
       });
 
     if (error) {
-      console.error("Supabase update failed:", error);
+        console.error("Supabase update failed:", {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code,
+        });
 
       return res.status(500).json({
         error: "Failed to update Premium status",
+          details: error.message,
+          code: error.code,
       });
     }
 
