@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "./supabase";
 import "./App.css";
 
 function App() {
@@ -9,6 +10,31 @@ function App() {
   const [showCheckout, setShowCheckout] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
+  const [scanProgress, setScanProgress] = useState(0);
+  const [optimizationScore, setOptimizationScore] = useState(0);
+  const [signupUsername, setSignupUsername] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [signupMessage, setSignupMessage] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginMessage, setLoginMessage] = useState("");
+  const [user, setUser] = useState(null);
+  const [enabledSettings, setEnabledSettings] = useState({});
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   const tweaks = [
     {
@@ -78,12 +104,34 @@ function App() {
           <div className="settings-box">
             <h2>Optimizations</h2>
 
-            {selectedTweak.settings.map((setting) => (
-              <div className="setting" key={setting}>
-                <span>✓</span>
-                {setting}
-              </div>
-            ))}
+            {selectedTweak.settings.map((setting) => {
+              const enabled = enabledSettings[setting] || false;
+
+              return (
+                <button
+                  className={`setting setting-toggle ${enabled ? "enabled" : ""}`}
+                  key={setting}
+                  onClick={() =>
+                    setEnabledSettings((prev) => ({
+                      ...prev,
+                      [setting]: !enabled,
+                    }))
+                  }
+                >
+                  <div>
+                    <span className="setting-check">
+                      {enabled ? "✓" : "○"}
+                    </span>
+
+                    {setting}
+                  </div>
+
+                  <span className="toggle-status">
+                    {enabled ? "ON" : "OFF"}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <button
@@ -124,24 +172,53 @@ function App() {
             <p>Welcome back to LAZXR.</p>
 
             <input
-              type="text"
-              placeholder="Username"
+              type="email"
+              placeholder="Email"
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
             />
 
             <input
               type="password"
               placeholder="Password"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
             />
 
             <button
               className="login-submit"
-              onClick={() => {
-                alert("Login system coming next!");
+              onClick={async () => {
+                setLoginMessage("");
+
+                if (!loginEmail || !loginPassword) {
+                  setLoginMessage("Enter your email and password.");
+                  return;
+                }
+
+                const { data, error } = await supabase.auth.signInWithPassword({
+                  email: loginEmail,
+                  password: loginPassword,
+                });
+
+                if (error) {
+                  setLoginMessage(error.message);
+                  return;
+                }
+
+                setUser(data.user);
                 setShowLogin(false);
+                setLoginEmail("");
+                setLoginPassword("");
               }}
             >
               Log In →
             </button>
+
+            {loginMessage && (
+              <p className="signup-message">
+                {loginMessage}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -165,27 +242,62 @@ function App() {
             <input
               type="text"
               placeholder="Username"
+              value={signupUsername}
+              onChange={(e) => setSignupUsername(e.target.value)}
             />
 
             <input
               type="email"
               placeholder="Email"
+              value={signupEmail}
+              onChange={(e) => setSignupEmail(e.target.value)}
             />
 
             <input
               type="password"
               placeholder="Password"
+              value={signupPassword}
+              onChange={(e) => setSignupPassword(e.target.value)}
             />
 
             <button
               className="login-submit"
-              onClick={() => {
-                alert("Account system coming next!");
-                setShowSignup(false);
+              onClick={async () => {
+                setSignupMessage("");
+
+                if (!signupUsername || !signupEmail || !signupPassword) {
+                  setSignupMessage("Please fill out all fields.");
+                  return;
+                }
+
+                const { error } = await supabase.auth.signUp({
+                  email: signupEmail,
+                  password: signupPassword,
+                  options: {
+                    data: {
+                      username: signupUsername,
+                    },
+                  },
+                });
+
+                if (error) {
+                  setSignupMessage(error.message);
+                  return;
+                }
+
+                setSignupMessage(
+                  "Account created! Check your email to verify your account."
+                );
               }}
             >
               Create Account →
             </button>
+
+            {signupMessage && (
+              <p className="signup-message">
+                {signupMessage}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -230,108 +342,58 @@ function App() {
 
         <div className="nav-links">
           <a href="#tweaks">⚡ Tweaks</a>
+          <a href="#performance">📈 Performance</a>
+          <a href="#premium">💎 Pro</a>
           <a href="#about">ℹ About</a>
         </div>
       </nav>
 
-      <aside className="sidebar">
-        <div className="sidebar-title">LAZXR MENU</div>
+      <div className="app-layout">
+        <aside className="sidebar">
+          <div className="sidebar-logo">LAZXR</div>
 
-        <button
-          className="sidebar-button"
-          onClick={() =>
-            window.scrollTo({ top: 0, behavior: "smooth" })
-          }
-        >
-          🏠 Dashboard
-        </button>
+          <div className="sidebar-label">MENU</div>
 
-        <button
-          className="sidebar-button"
-          onClick={() =>
-            document
-              .getElementById("tweaks")
-              .scrollIntoView({ behavior: "smooth" })
-          }
-        >
-          ⚡ Tweaks
-        </button>
+          <a href="#" className="sidebar-link active">
+            <span>⌂</span>
+            Dashboard
+          </a>
 
-        <button
-          className="sidebar-button"
-          onClick={() => {
-            const element = document.querySelector(".card:nth-child(2)");
-            element.scrollIntoView({ behavior: "smooth" });
-          }}
-        >
-          🎯 Input Delay
-        </button>
+          <a href="#tweaks" className="sidebar-link">
+            <span>⚡</span>
+            Tweaks
+          </a>
 
-        <button
-          className="sidebar-button"
-          onClick={() => {
-            const element = document.querySelector(".card:nth-child(3)");
-            element.scrollIntoView({ behavior: "smooth" });
-          }}
-        >
-          🌐 Network
-        </button>
+          <a href="#performance" className="sidebar-link">
+            <span>📈</span>
+            Performance
+          </a>
 
-        <button
-          className="sidebar-button"
-          onClick={() =>
-            document
-              .querySelector(".performance")
-              .scrollIntoView({ behavior: "smooth" })
-          }
-        >
-          📊 Performance
-        </button>
+          <a href="#premium" className="sidebar-link">
+            <span>💎</span>
+            LAZXR Pro
+          </a>
 
-        <button
-          className="sidebar-button"
-          onClick={() =>
-            document
-              .getElementById("about")
-              .scrollIntoView({ behavior: "smooth" })
-          }
-        >
-          ⚙️ About
-        </button>
+          <div className="sidebar-label">SYSTEM</div>
 
-        <button
-          className="sidebar-button"
-          onClick={() =>
-            document
-              .querySelector(".settings-section")
-              .scrollIntoView({ behavior: "smooth" })
-          }
-        >
-          ⚙️ Settings
-        </button>
+          <a href="#about" className="sidebar-link">
+            <span>⚙</span>
+            Settings
+          </a>
+        </aside>
 
-        <button
-          className="sidebar-button"
-          onClick={() =>
-            document
-              .querySelector(".account-section")
-              .scrollIntoView({ behavior: "smooth" })
-          }
-        >
-          👤 Account
-        </button>
+        <div className="main-content">
+      <div className="dashboard-bar">
+        <div className="dashboard-title">
+          <span>LAZXR</span>
+          <small>PERFORMANCE CENTER</small>
+        </div>
 
-        <button
-          className="sidebar-button"
-          onClick={() =>
-            document
-              .querySelector(".pricing-section")
-              .scrollIntoView({ behavior: "smooth" })
-          }
-        >
-          💎 Premium
-        </button>
-      </aside>
+        <div className="dashboard-status">
+          <span className="status-dot"></span>
+          SYSTEM ONLINE
+        </div>
+      </div>
 
       <main>
         <section className="hero">
@@ -358,6 +420,296 @@ function App() {
           >
             Explore Tweaks →
           </button>
+        </section>
+
+        <section className="stats-section">
+          <div className="stat-card">
+            <span className="stat-label">FPS</span>
+            <strong>240</strong>
+            <span className="stat-status">● Excellent</span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-label">PING</span>
+            <strong>24 ms</strong>
+            <span className="stat-status">● Stable</span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-label">SYSTEM</span>
+            <strong>READY</strong>
+            <span className="stat-status">● Optimized</span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-label">LAZXR</span>
+            <strong>ACTIVE</strong>
+            <span className="stat-status">● Online</span>
+          </div>
+        </section>
+
+        <section id="performance" className="performance-section">
+          <div className="performance-header">
+            <div>
+              <span className="optimizer-label">PERFORMANCE</span>
+              <h2>System Performance</h2>
+            </div>
+
+            <span className="performance-live">● LIVE</span>
+          </div>
+
+          <div className="performance-card">
+            <div className="performance-values">
+              <div>
+                <span>FPS</span>
+                <strong>240</strong>
+              </div>
+
+              <div>
+                <span>Ping</span>
+                <strong>24ms</strong>
+              </div>
+            </div>
+
+            <div className="graph">
+              <div className="graph-line"></div>
+              <div className="graph-line"></div>
+              <div className="graph-line"></div>
+
+              <div className="graph-bars">
+                <span style={{ height: "45%" }}></span>
+                <span style={{ height: "62%" }}></span>
+                <span style={{ height: "55%" }}></span>
+                <span style={{ height: "78%" }}></span>
+                <span style={{ height: "70%" }}></span>
+                <span style={{ height: "88%" }}></span>
+                <span style={{ height: "82%" }}></span>
+                <span style={{ height: "95%" }}></span>
+                <span style={{ height: "90%" }}></span>
+                <span style={{ height: "98%" }}></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="fortnite-section">
+          <div className="fortnite-card">
+            <div className="fortnite-header">
+              <div>
+                <span className="optimizer-label">GAMING PROFILE</span>
+                <h2>Fortnite Competitive</h2>
+              </div>
+
+              <span className="profile-status">ACTIVE</span>
+            </div>
+
+            <div className="profile-grid">
+              <div className="profile-item">
+                <span>FPS Target</span>
+                <strong>240 FPS</strong>
+              </div>
+
+              <div className="profile-item">
+                <span>Rendering Mode</span>
+                <strong>Performance</strong>
+              </div>
+
+              <div className="profile-item">
+                <span>Latency</span>
+                <strong>Low</strong>
+              </div>
+
+              <div className="profile-item">
+                <span>Optimization</span>
+                <strong>87%</strong>
+              </div>
+            </div>
+
+            <button
+              className="profile-button"
+              onClick={() => setSelectedTweak(tweaks[0])}
+            >
+              View Fortnite Optimizations →
+            </button>
+          </div>
+        </section>
+
+        <section id="premium" className="premium-section">
+          <div className="premium-card">
+            <div className="premium-badge">⚡ LAZXR PRO</div>
+
+            <h2>Unlock Maximum Performance.</h2>
+
+            <p>
+              Get access to advanced optimization profiles,
+              premium recommendations, and future LAZXR features.
+            </p>
+
+            <div className="premium-features">
+              <div>✓ Advanced optimization profiles</div>
+              <div>✓ Competitive Fortnite presets</div>
+              <div>✓ Advanced performance analysis</div>
+              <div>✓ Priority feature updates</div>
+            </div>
+
+            <button
+              className="premium-button"
+              onClick={async () => {
+                try {
+                  const response = await fetch("/api/create-checkout-session", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                  });
+
+                  const data = await response.json();
+
+                  if (!response.ok) {
+                    throw new Error(data.error || "Checkout failed");
+                  }
+
+                  window.location.href = data.url;
+                } catch (error) {
+                  alert(error.message);
+                }
+              }}
+            >
+              Get LAZXR PRO →
+            </button>
+          </div>
+        </section>
+
+        <section className="optimizer-section">
+          <div className="optimizer-box">
+            <div className="optimizer-icon">⚡</div>
+
+            <div className="optimizer-content">
+              <span className="optimizer-label">LAZXR OPTIMIZER</span>
+              <h2>Ready to optimize your setup?</h2>
+              <p>
+                Scan your configuration and find areas that may be
+                affecting gaming performance.
+              </p>
+            </div>
+
+            <button
+              className="optimizer-button"
+              onClick={() => {
+                setScanning(true);
+                setScanComplete(false);
+                setScanProgress(0);
+
+                let progress = 0;
+
+                const interval = setInterval(() => {
+                  progress += 10;
+                  setScanProgress(progress);
+
+                  if (progress >= 100) {
+                    clearInterval(interval);
+                    setScanning(false);
+                    setScanComplete(true);
+                    setOptimizationScore(87);
+                  }
+                }, 200);
+              }}
+              disabled={scanning}
+            >
+              {scanning
+                ? "Scanning..."
+                : scanComplete
+                ? "✓ Scan Complete"
+                : "Scan My PC →"}
+            </button>
+
+            {scanning && (
+              <div className="scan-progress">
+                <div className="scan-progress-top">
+                  <span>Scanning system...</span>
+                  <strong>{scanProgress}%</strong>
+                </div>
+
+                <div className="progress-track">
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${scanProgress}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {scanComplete && (
+            <div className="scan-results">
+              <div className="score-display">
+                <span>Optimization Score</span>
+                <strong>{optimizationScore}/100</strong>
+              </div>
+
+              <h3>✓ Scan Complete</h3>
+
+              <div className="scan-result">
+                <span>Gaming Performance</span>
+                <strong>Excellent</strong>
+              </div>
+
+              <div className="scan-result">
+                <span>Background Activity</span>
+                <strong>Low</strong>
+              </div>
+
+              <div className="scan-result">
+                <span>Network Configuration</span>
+                <strong>Good</strong>
+              </div>
+
+              <div className="scan-result">
+                <span>Optimization Status</span>
+                <strong>Ready</strong>
+              </div>
+
+              <div className="recommendations">
+                <h3>Recommended Improvements</h3>
+
+                <button
+                  className="recommendation recommendation-button"
+                  onClick={() => setSelectedTweak(tweaks[0])}
+                >
+                  <div>
+                    <strong>Background Apps</strong>
+                    <p>Reduce unnecessary apps running while gaming.</p>
+                  </div>
+
+                  <span>+5 →</span>
+                </button>
+
+                <button
+                  className="recommendation recommendation-button"
+                  onClick={() => setSelectedTweak(tweaks[0])}
+                >
+                  <div>
+                    <strong>Gaming Settings</strong>
+                    <p>Review Windows gaming settings for better performance.</p>
+                  </div>
+
+                  <span>+4 →</span>
+                </button>
+
+                <button
+                  className="recommendation recommendation-button"
+                  onClick={() => setSelectedTweak(tweaks[2])}
+                >
+                  <div>
+                    <strong>Network</strong>
+                    <p>Review your network configuration.</p>
+                  </div>
+
+                  <span>+3 →</span>
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="dashboard">
@@ -432,7 +784,7 @@ function App() {
           </div>
         </section>
 
-        <section className="performance">
+        <section id="system-performance" className="performance">
           <div className="performance-header">
             <h2>PC Performance</h2>
             <span>LIVE</span>
@@ -534,30 +886,56 @@ function App() {
 
         <section className="account-section">
           <div className="account-box">
-            <div className="account-icon">👤</div>
+            {user ? (
+              <>
+                <div className="account-icon">👤</div>
 
-            <h2>Welcome to LAZXR</h2>
+                <h2>Welcome Back</h2>
 
-            <p>
-              Sign in to save your optimization settings and access
-              your dashboard.
-            </p>
+                <p>
+                  You&apos;re logged in as{" "}
+                  <strong>
+                    {user.user_metadata?.username || user.email}
+                  </strong>
+                </p>
 
-            <div className="account-buttons">
-              <button
-                className="login-button"
-                onClick={() => setShowLogin(true)}
-              >
-                Log In
-              </button>
+                <button
+                  className="login-button"
+                  onClick={async () => {
+                    await supabase.auth.signOut();
+                  }}
+                >
+                  Log Out
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="account-icon">👤</div>
 
-              <button
-                className="signup-button"
-                onClick={() => setShowSignup(true)}
-              >
-                Create Account
-              </button>
-            </div>
+                <h2>Welcome to LAZXR</h2>
+
+                <p>
+                  Sign in to save your optimization settings and access
+                  your dashboard.
+                </p>
+
+                <div className="account-buttons">
+                  <button
+                    className="login-button"
+                    onClick={() => setShowLogin(true)}
+                  >
+                    Log In
+                  </button>
+
+                  <button
+                    className="signup-button"
+                    onClick={() => setShowSignup(true)}
+                  >
+                    Create Account
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </section>
 
@@ -626,6 +1004,8 @@ function App() {
           </p>
         </section>
       </main>
+        </div>
+      </div>
     </div>
   );
 }

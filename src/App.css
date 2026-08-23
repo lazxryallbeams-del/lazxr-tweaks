@@ -48,6 +48,270 @@ body {
   color: white;
 }
 
+.dashboard-bar {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 15px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1b1b1b;
+}
+
+.dashboard-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-title span {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.dashboard-title small {
+  color: #555;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.dashboard-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #666;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #aaa;
+  box-shadow: 0 0 8px #aaa;
+}
+
+@media (max-width: 600px) {
+  .dashboard-bar {
+    padding: 12px 20px;
+  }
+
+  .dashboard-title small {
+    display: none;
+  }
+
+  .dashboard-status {
+    font-size: 9px;
+  }
+}
+
+.setting-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border: 1px solid #202020;
+  background: #111;
+  color: #888;
+  padding: 15px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.setting-toggle:hover {
+  background: #171717;
+  border-color: #333;
+  color: white;
+}
+
+.setting-toggle.enabled {
+  background: #151515;
+  border-color: #444;
+  color: white;
+}
+
+.setting-check {
+  display: inline-block;
+  width: 25px;
+  color: #aaa;
+  font-weight: bold;
+}
+
+.toggle-status {
+  font-size: 10px;
+  font-weight: bold;
+  color: #555;
+}
+
+.setting-toggle.enabled .toggle-status {
+  color: white;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 210px;
+  height: 100vh;
+  background: #090909;
+  border-right: 1px solid #1c1c1c;
+  padding: 28px 16px;
+  z-index: 50;
+}
+
+.sidebar-logo {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  margin-bottom: 45px;
+  padding-left: 12px;
+}
+
+.sidebar-label {
+  color: #444;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin: 20px 12px 10px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  margin: 3px 0;
+  border-radius: 8px;
+  color: #666;
+  text-decoration: none;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.sidebar-link span {
+  width: 18px;
+  text-align: center;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  color: white;
+  background: #151515;
+}
+
+.main-content {
+  width: 100%;
+  margin-left: 210px;
+}
+
+@media (max-width: 800px) {
+  .sidebar {
+    display: none;
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+}
+
+/* Mobile Navigation */
+@media (max-width: 700px) {
+  .navbar {
+    padding: 18px 20px;
+  }
+
+  .nav-links {
+    gap: 10px;
+  }
+
+  .nav-links a {
+    font-size: 11px;
+  }
+
+  .logo {
+    font-size: 18px;
+  }
+
+  .hero {
+    padding: 80px 20px 60px;
+  }
+
+  .hero h1 {
+    font-size: clamp(42px, 12vw, 70px);
+    line-height: 0.95;
+  }
+
+  .hero p {
+    font-size: 14px;
+  }
+
+  .tweaks-section,
+  .about {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-section {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .performance-section,
+  .fortnite-section,
+  .premium-section {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .premium-card {
+    padding: 30px 20px;
+  }
+
+  .premium-card h2 {
+    font-size: 28px;
+  }
+}
+
+.main-button,
+.card-button,
+.optimizer-button,
+.profile-button,
+.premium-button {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.main-button:hover,
+.card-button:hover,
+.optimizer-button:hover,
+.profile-button:hover,
+.premium-button:hover {
+  transform: translateY(-2px);
+}
+
+.main-button:active,
+.card-button:active,
+.optimizer-button:active,
+.profile-button:active,
+.premium-button:active {
+  transform: scale(0.98);
+}
+
 .hero {
   min-height: 650px;
   display: flex;
@@ -284,6 +548,53 @@ body {
 .performance-card p {
   color: #666;
   margin: 0;
+}
+
+.stats-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 7% 80px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.stat-card {
+  background: #0d0d0d;
+  border: 1px solid #222;
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-label {
+  color: #666;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.stat-card strong {
+  font-size: 28px;
+}
+
+.stat-status {
+  color: #777;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .stats-section {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .stats-section {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 800px) {
@@ -817,4 +1128,508 @@ body {
   .pricing-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.optimizer-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 7% 80px;
+}
+
+.optimizer-box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  background: #0d0d0d;
+  border: 1px solid #222;
+  border-radius: 18px;
+  padding: 30px;
+}
+
+.optimizer-icon {
+  font-size: 40px;
+}
+
+.optimizer-content {
+  flex: 1;
+}
+
+.optimizer-label {
+  color: #666;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.optimizer-content h2 {
+  margin: 8px 0;
+  font-size: 25px;
+}
+
+.optimizer-content p {
+  color: #777;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.optimizer-button {
+  padding: 14px 22px;
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.optimizer-button:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 700px) {
+  .optimizer-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .optimizer-button {
+    width: 100%;
+  }
+}
+
+.scan-results {
+  margin-top: 15px;
+  background: #0d0d0d;
+  border: 1px solid #222;
+  border-radius: 14px;
+  padding: 25px;
+  animation: scanAppear 0.3s ease;
+}
+
+.scan-results h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.scan-result {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid #1c1c1c;
+  color: #888;
+}
+
+.scan-result:last-child {
+  border-bottom: none;
+}
+
+.scan-result strong {
+  color: white;
+}
+
+.optimizer-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@keyframes scanAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scan-progress {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.scan-progress-top {
+  display: flex;
+  justify-content: space-between;
+  color: #777;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.scan-progress-top strong {
+  color: white;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: #1b1b1b;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: white;
+  border-radius: 10px;
+  transition: width 0.2s ease;
+}
+
+.score-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #151515;
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.score-display span {
+  color: #888;
+  font-size: 13px;
+}
+
+.score-display strong {
+  font-size: 30px;
+}
+
+.performance-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 7% 80px;
+}
+
+.performance-section .performance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.performance-section .performance-header h2 {
+  margin: 8px 0 0;
+  font-size: 30px;
+}
+
+.performance-live {
+  font-size: 11px;
+  color: #777;
+  font-weight: bold;
+}
+
+.performance-section .performance-card {
+  background: #0d0d0d;
+  border: 1px solid #222;
+  border-radius: 18px;
+  padding: 25px;
+}
+
+.performance-values {
+  display: flex;
+  gap: 50px;
+  margin-bottom: 25px;
+}
+
+.performance-values div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.performance-values span {
+  color: #666;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.performance-values strong {
+  font-size: 28px;
+}
+
+.graph {
+  position: relative;
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.graph-line {
+  width: 100%;
+  height: 1px;
+  background: #1d1d1d;
+}
+
+.graph-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 15px;
+  gap: 10px;
+}
+
+.graph-bars span {
+  width: 7%;
+  background: #777;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease;
+}
+
+.graph-bars span:hover {
+  background: white;
+}
+
+.fortnite-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 7% 80px;
+}
+
+.fortnite-card {
+  background: #0d0d0d;
+  border: 1px solid #222;
+  border-radius: 18px;
+  padding: 30px;
+}
+
+.fortnite-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.fortnite-header h2 {
+  margin: 8px 0 0;
+  font-size: 28px;
+}
+
+.profile-status {
+  padding: 7px 12px;
+  border: 1px solid #333;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: bold;
+  color: #aaa;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.profile-item {
+  background: #111;
+  border: 1px solid #202020;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.profile-item span {
+  display: block;
+  color: #666;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.profile-item strong {
+  font-size: 15px;
+}
+
+.profile-button {
+  width: 100%;
+  margin-top: 18px;
+  padding: 15px;
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.profile-button:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 800px) {
+  .profile-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fortnite-header {
+    align-items: flex-start;
+    gap: 15px;
+  }
+}
+
+.recommendations {
+  margin-top: 30px;
+  border-top: 1px solid #222;
+  padding-top: 25px;
+}
+
+.recommendations > h3 {
+  margin-bottom: 18px;
+}
+
+.recommendation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px;
+  margin-top: 10px;
+  background: #111;
+  border: 1px solid #202020;
+  border-radius: 10px;
+}
+
+.recommendation strong {
+  color: white;
+}
+
+.recommendation p {
+  color: #666;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+.recommendation > span {
+  color: #aaa;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.recommendation-button {
+  width: 100%;
+  text-align: left;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.recommendation-button:hover {
+  background: #181818;
+  border-color: #333;
+  transform: translateY(-2px);
+}
+
+.recommendation-button > span {
+  transition: 0.2s ease;
+}
+
+.recommendation-button:hover > span {
+  transform: translateX(4px);
+}
+
+.premium-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 7% 100px;
+}
+
+.premium-card {
+  position: relative;
+  overflow: hidden;
+  background: #0d0d0d;
+  border: 1px solid #333;
+  border-radius: 20px;
+  padding: 45px;
+  text-align: center;
+}
+
+.premium-card::before {
+  content: "";
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  top: -180px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  opacity: 0.04;
+  border-radius: 50%;
+}
+
+.premium-badge {
+  display: inline-block;
+  padding: 7px 13px;
+  border: 1px solid #333;
+  border-radius: 20px;
+  color: #aaa;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.premium-card h2 {
+  font-size: 36px;
+  margin: 20px 0 12px;
+}
+
+.premium-card > p {
+  max-width: 600px;
+  margin: 0 auto;
+  color: #777;
+  line-height: 1.6;
+}
+
+.premium-features {
+  max-width: 500px;
+  margin: 30px auto;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.premium-features div {
+  padding: 13px 16px;
+  background: #111;
+  border: 1px solid #202020;
+  border-radius: 8px;
+  color: #aaa;
+}
+
+.premium-button {
+  padding: 15px 25px;
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.premium-button:hover {
+  transform: translateY(-2px);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.nav-links a {
+  transition: 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: white;
 }
