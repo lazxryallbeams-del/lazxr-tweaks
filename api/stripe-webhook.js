@@ -8,6 +8,22 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
+async function getRawBody(req) {
+  const chunks = [];
+
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+
+  return Buffer.concat(chunks);
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -18,8 +34,10 @@ export default async function handler(req, res) {
   let event;
 
   try {
+    const rawBody = await getRawBody(req);
+
     event = stripe.webhooks.constructEvent(
-      req.body,
+      rawBody,
       signature,
       process.env.STRIPE_WEBHOOK_SECRET
     );
@@ -35,6 +53,9 @@ export default async function handler(req, res) {
     const session = event.data.object;
 
     const userId = session.client_reference_id;
+
+    console.log("Checkout completed:", session.id);
+    console.log("Supabase user ID:", userId);
 
     if (!userId) {
       console.error("No Supabase user ID attached to checkout.");
@@ -68,7 +89,7 @@ export default async function handler(req, res) {
       });
     }
 
-    console.log(`LAZXR PRO activated for user ${userId}`);
+    console.log("LAZXR PRO activated:", userId);
   }
 
   return res.status(200).json({
