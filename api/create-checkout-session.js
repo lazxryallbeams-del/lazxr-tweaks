@@ -10,6 +10,12 @@ export default async function handler(req, res) {
   try {
     const { userId } = req.body;
 
+    if (!userId) {
+      return res.status(400).json({
+        error: "Missing user ID",
+      });
+    }
+
     const session = await stripe.checkout.sessions.create({
       client_reference_id: userId,
       mode: "subscription",

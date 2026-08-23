@@ -19,6 +19,7 @@ function App() {
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [user, setUser] = useState(null);
+  const [isPremium, setIsPremium] = useState(false);
   const [loginMessage, setLoginMessage] = useState("");
   const [enabledSettings, setEnabledSettings] = useState({});
 
@@ -35,6 +36,31 @@ function App() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    const checkPremium = async () => {
+      if (!user) {
+        setIsPremium(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("is_premium")
+        .eq("id", user.id)
+        .single();
+
+      if (error) {
+        console.error("Premium check failed:", error);
+        setIsPremium(false);
+        return;
+      }
+
+      setIsPremium(data?.is_premium === true);
+    };
+
+    checkPremium();
+  }, [user]);
 
   const tweaks = [
     {
@@ -985,39 +1011,46 @@ function App() {
               <div className="price-feature">✓ Advanced Performance Tools</div>
               <div className="price-feature">✓ Premium Settings</div>
 
-              <button
-                className="price-button premium-button"
-                onClick={async () => {
-                  if (!user) {
-                    setShowLogin(true);
-                    return;
-                  }
-
-                  try {
-                    const response = await fetch("/api/create-checkout-session", {
-                      method: "POST",
-                      headers: {
-                        "Content-Type": "application/json",
-                      },
-                      body: JSON.stringify({
-                        userId: user.id,
-                      }),
-                    });
-
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                      throw new Error(data.error || "Checkout failed");
+              {isPremium ? (
+                <div className="premium-active">
+                  💎 LAZXR PRO ACTIVE
+                  <p>Your Premium access is unlocked.</p>
+                </div>
+              ) : (
+                <button
+                  className="price-button premium-button"
+                  onClick={async () => {
+                    if (!user) {
+                      setShowLogin(true);
+                      return;
                     }
 
-                    window.location.href = data.url;
-                  } catch (error) {
-                    alert(error.message);
-                  }
-                }}
-              >
-                Get Premium →
-              </button>
+                    try {
+                      const response = await fetch("/api/create-checkout-session", {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                          userId: user.id,
+                        }),
+                      });
+
+                      const data = await response.json();
+
+                      if (!response.ok) {
+                        throw new Error(data.error || "Checkout failed");
+                      }
+
+                      window.location.href = data.url;
+                    } catch (error) {
+                      alert(error.message);
+                    }
+                  }}
+                >
+                  Get Premium →
+                </button>
+              )}
             </div>
           </div>
         </section>
