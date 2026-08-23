@@ -9,6 +9,7 @@ export default async function handler(req, res) {
 
   try {
     const session = await stripe.checkout.sessions.create({
+      client_reference_id: req.body.userId,
       mode: "subscription",
 
       line_items: [

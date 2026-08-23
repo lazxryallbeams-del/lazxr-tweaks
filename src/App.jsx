@@ -988,12 +988,20 @@ function App() {
               <button
                 className="price-button premium-button"
                 onClick={async () => {
+                  if (!user) {
+                    setShowLogin(true);
+                    return;
+                  }
+
                   try {
                     const response = await fetch("/api/create-checkout-session", {
                       method: "POST",
                       headers: {
                         "Content-Type": "application/json",
                       },
+                      body: JSON.stringify({
+                        userId: user.id,
+                      }),
                     });
 
                     const data = await response.json();
